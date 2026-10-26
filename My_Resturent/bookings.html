@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EventEase - Booking Management</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .management {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .management h1 {
+            margin-bottom: 10px;
+        }
+
+        .edit-form {
+            max-width: 650px;
+            margin: 25px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+
+        .edit-form input,
+        .edit-form select,
+        .edit-form textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 7px 0 14px;
+            box-sizing: border-box;
+        }
+
+        .edit-form button,
+        .management button {
+            padding: 9px 14px;
+            margin: 3px;
+            cursor: pointer;
+        }
+
+        .booking-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+        }
+
+        .booking-table th,
+        .booking-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .booking-table th {
+            background: #333;
+            color: white;
+        }
+
+        .booking-table tr:nth-child(even) {
+            background: #f5f5f5;
+        }
+
+        #statusMessage {
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+<main class="management">
+    <h1>Booking Management</h1>
+    <p>View, edit and delete EventEase bookings.</p>
+
+    <a href="main.html">← Back to Website</a>
+
+    
+<p>
+    <button id="refreshBtn" type="button">Refresh Bookings</button>
+</p>
+
+<div style="margin: 15px 0;">
+    <label for="bookingSearch">Search bookings:</label>
+    <input
+        id="bookingSearch"
+        type="search"
+        placeholder="Search name, email, event or ID"
+    >
+
+    <label for="eventFilter">Filter by event:</label>
+    <select id="eventFilter">
+        <option value="">All Events</option>
+        <option value="Wedding">Wedding</option>
+        <option value="Birthday Party">Birthday Party</option>
+        <option value="Corporate Event">Corporate Event</option>
+        <option value="Outdoor Event">Outdoor Event</option>
+    </select>
+</div>
+
+
+    <p id="statusMessage" role="status">Loading bookings...</p>
+
+    <!-- Edit form: hidden until Edit is clicked -->
+    <form id="editForm" class="edit-form" hidden>
+        <h2>Edit Booking</h2>
+
+        <label for="editName">Customer Name</label>
+        <input id="editName" required>
+
+        <label for="editEmail">Email</label>
+        <input id="editEmail" type="email" required>
+
+        <label for="editPhone">Phone</label>
+        <input id="editPhone" type="tel" required>
+
+        <label for="editEventType">Event Type</label>
+        <select id="editEventType" required>
+            <option value="">Select Event Type</option>
+            <option>Wedding</option>
+            <option>Birthday Party</option>
+            <option>Corporate Event</option>
+            <option>Outdoor Event</option>
+        </select>
+
+        <label for="editDate">Event Date</label>
+        <input id="editDate" type="date" required>
+
+        <label for="editGuests">Number of Guests</label>
+        <input id="editGuests" type="number" min="1" step="1" required>
+
+        <label for="editPackage">Package</label>
+        <select id="editPackage">
+            <option value="">No package selected</option>
+            <option>Basic Package</option>
+            <option>Premium Package</option>
+            <option>Wedding Package</option>
+        </select>
+
+        <label for="editMessage">Special Requirements</label>
+        <textarea id="editMessage"></textarea>
+
+        <button type="submit">Save Changes</button>
+        <button type="button" id="cancelEdit">Cancel</button>
+    </form>
+
+    <table class="booking-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Event</th>
+                <th>Date</th>
+                <th>Guests</th>
+                <th>Package</th>
+                <th>Message</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="bookingTableBody"></tbody>
+    </table>
+</main>
+
+<script>
+    const tableBody = document.getElementById("bookingTableBody");
+    const statusMessage = document.getElementById("statusMessage");
+    const editForm = document.getElementById("editForm");
+
+    let editingId = null;
+let allBookings = [];
+
+async function loadBookings() {
+    try {
+        const response = await fetch("/bookings");
+
+        if (!response.ok) {
+            throw new Error("Could not load bookings.");
+        }
+
+        allBookings = await response.json();
+        renderBookings();
+
+    } catch (error) {
+        statusMessage.textContent =
+            "Could not load bookings. Check the server.";
+        console.error(error);
+    }
+}
+
+
+function renderBookings() {
+  
+    const searchText = document
+        .getElementById("bookingSearch")
+        .value.trim().toLowerCase();
+
+    const selectedEvent = document
+        .getElementById("eventFilter")
+        .value;
+
+    const filteredBookings = allBookings.filter(booking => {
+        const matchesSearch = [
+            booking.id,
+            booking.customer_name,
+            booking.email,
+            booking.event_type
+        ].some(value =>
+            String(value ?? "").toLowerCase().includes(searchText)
+        );
+
+        const matchesEvent =
+            !selectedEvent || booking.event_type === selectedEvent;
+
+        return matchesSearch && matchesEvent;
+    });
+
+    tableBody.replaceChildren();
+
+    if (filteredBookings.length === 0) {
+        statusMessage.textContent = "No matching bookings found.";
+        return;
+    }
+
+    filteredBookings.forEach(booking => {
+        const row = document.createElement("tr");
+
+        const values = [
+            booking.id,
+            booking.customer_name,
+            booking.email,
+            booking.phone,
+            booking.event_type,
+            booking.event_date,
+            booking.guest_count,
+            booking.package_name,
+            booking.message
+        ];
+
+        values.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value ?? "";
+            row.appendChild(cell);
+        });
+
+        const actionsCell = document.createElement("td");
+
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.textContent = "Edit";
+        editButton.addEventListener("click", () => {
+            openEditForm(booking);
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.textContent = "Delete";
+        deleteButton.addEventListener("click", () => {
+            deleteBooking(booking.id);
+        });
+
+        actionsCell.append(editButton, deleteButton);
+        row.appendChild(actionsCell);
+        tableBody.appendChild(row);
+    });
+
+    statusMessage.textContent =
+        `Showing ${filteredBookings.length} of ${allBookings.length} bookings`;
+}
+
+document.getElementById("bookingSearch")
+    .addEventListener("input", renderBookings);
+
+document.getElementById("eventFilter")
+    .addEventListener("change", renderBookings);
+
+    function openEditForm(booking) {
+        editingId = booking.id;
+
+        document.getElementById("editName").value =
+            booking.customer_name || "";
+        document.getElementById("editEmail").value =
+            booking.email || "";
+        document.getElementById("editPhone").value =
+            booking.phone || "";
+        document.getElementById("editEventType").value =
+            booking.event_type || "";
+        document.getElementById("editDate").value =
+            booking.event_date || "";
+        document.getElementById("editGuests").value =
+            booking.guest_count;
+        document.getElementById("editPackage").value =
+            booking.package_name || "";
+        document.getElementById("editMessage").value =
+            booking.message || "";
+
+        editForm.hidden = false;
+        editForm.scrollIntoView({ behavior: "smooth" });
+    }
+
+    editForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        if (editingId === null) return;
+
+        const bookingData = {
+            name: document.getElementById("editName").value.trim(),
+            email: document.getElementById("editEmail").value.trim(),
+            phone: document.getElementById("editPhone").value.trim(),
+            eventType: document.getElementById("editEventType").value,
+            date: document.getElementById("editDate").value,
+            guests: document.getElementById("editGuests").value,
+            package: document.getElementById("editPackage").value,
+            message: document.getElementById("editMessage").value.trim()
+        };
+
+        try {
+            const response = await fetch(`/booking/${editingId}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(bookingData)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Update failed.");
+            }
+
+            alert(result.message);
+            editForm.reset();
+            editForm.hidden = true;
+            editingId = null;
+            await loadBookings();
+
+        } catch (error) {
+            alert(error.message || "Could not update booking.");
+        }
+    });
+
+    async function deleteBooking(id) {
+        const confirmed = confirm(
+            `Are you sure you want to delete booking #${id}?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+            const response = await fetch(`/booking/${id}`, {
+                method: "DELETE"
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Delete failed.");
+            }
+
+            if (editingId === id) {
+                editingId = null;
+                editForm.hidden = true;
+                editForm.reset();
+            }
+
+            alert(result.message);
+            await loadBookings();
+
+        } catch (error) {
+            alert(error.message || "Could not delete booking.");
+        }
+    }
+
+    document.getElementById("cancelEdit")
+        .addEventListener("click", () => {
+            editForm.reset();
+            editForm.hidden = true;
+            editingId = null;
+        });
+
+    document.getElementById("refreshBtn")
+        .addEventListener("click", loadBookings);
+
+    loadBookings();
+</script>
+</body>
+</html>
+

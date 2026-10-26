@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EventEase Catering Service</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav>
+
+        <div class="logo">
+            EventEase
+        </div>
+
+        <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#packages">Packages</a></li>
+            <li><a href="#gallery">Gallery</a></li>
+            <li><a href="#contact">Contact</a></li>
+            <li><a href="bookings.html">Booking Management</a></li>
+        </ul>
+
+        <a href="#booking" class="book-btn">
+            Book Now
+        </a>
+
+    </nav>
+
+
+    <!-- HERO -->
+    <section id="home" class="hero">
+
+        <div class="hero-content">
+
+            <h1>
+                Making Every Celebration Memorable
+            </h1>
+
+            <p>
+                Catering & Event Management Services
+            </p>
+
+            <a href="#services" class="hero-button">
+                Get Started
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- SERVICES -->
+    <section id="services" class="services">
+
+        <h2 class="section-title">
+            Our Services
+        </h2>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Wedding Catering</h3>
+                <p>
+                    Delicious menus and complete catering
+                    solutions for your special day.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Birthday Parties</h3>
+                <p>
+                    Food and event arrangements for
+                    unforgettable birthday celebrations.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Corporate Events</h3>
+                <p>
+                    Professional catering solutions for
+                    meetings and business events.
+                </p>
+            </div>
+
+            <div class="card">
+                <h3>Outdoor Catering</h3>
+                <p>
+                    Reliable catering services for
+                    outdoor parties and functions.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- PACKAGES -->
+    <section id="packages" class="packages">
+
+        <h2 class="section-title">
+            Catering Packages
+        </h2>
+
+        <div class="cards">
+
+            <div class="package-card">
+
+                <h3>Basic Package</h3>
+
+                <h2>Rs. 1,200</h2>
+
+                <p>Rice</p>
+                <p>Chicken Curry</p>
+                <p>Dhal Curry</p>
+                <p>Vegetable</p>
+                <p>Dessert</p>
+
+                <button onclick="choosePackage('Basic Package')">
+                    Select
+                </button>
+
+            </div>
+
+
+            <div class="package-card">
+
+                <h3>Premium Package</h3>
+
+                <h2>Rs. 1,800</h2>
+
+                <p>Fried Rice</p>
+                <p>Chicken</p>
+                <p>Fish</p>
+                <p>Vegetables</p>
+                <p>Dessert</p>
+                <p>Soft Drink</p>
+
+                <button onclick="choosePackage('Premium Package')">
+                    Select
+                </button>
+
+            </div>
+
+
+            <div class="package-card">
+
+                <h3>Wedding Package</h3>
+
+                <h2>Rs. 2,500</h2>
+
+                <p>Special Rice</p>
+                <p>Chicken</p>
+                <p>Fish</p>
+                <p>Multiple Curries</p>
+                <p>Dessert</p>
+                <p>Soft Drink</p>
+
+                <button onclick="choosePackage('Wedding Package')">
+                    Select
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- GALLERY -->
+    <section id="gallery" class="gallery">
+
+        <h2 class="section-title">
+            Gallery
+        </h2>
+
+        <div class="gallery-grid">
+
+            <div class="gallery-box">
+                Wedding Event
+            </div>
+
+            <div class="gallery-box">
+                Birthday Event
+            </div>
+
+            <div class="gallery-box">
+                Catering Setup
+            </div>
+
+            <div class="gallery-box">
+                Food Display
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- BOOKING -->
+    <section id="booking" class="booking">
+
+        <h2 class="section-title">
+            Book Your Event
+        </h2>
+
+        <form class="booking-form" id="bookingForm">
+
+            <input
+                type="text"
+                id="name"
+                placeholder="Your Name"
+                required minlength="2"
+            >
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Email Address"
+                required
+            >
+
+            <input
+                type="tel"
+                id="phone"
+                placeholder="Phone Number"
+                required minlength="7"
+            >
+
+            <select id="eventType" required>
+
+                <option value="">
+                    Select Event Type
+                </option>
+
+                <option>Wedding</option>
+                <option>Birthday Party</option>
+                <option>Corporate Event</option>
+                <option>Outdoor Event</option>
+
+            </select>
+
+
+            <input
+                type="date"
+                id="date"
+                required
+            >
+
+
+            <input
+                type="number"
+                id="guests"
+                placeholder="Number of Guests"
+                required min="1" step="1"
+            >
+
+
+            <select id="package">
+
+                <option value="">
+                    Select Package
+                </option>
+
+                <option>Basic Package</option>
+                <option>Premium Package</option>
+                <option>Wedding Package</option>
+
+            </select>
+
+
+            <textarea
+                id="message"
+                placeholder="Special Requirements"
+            ></textarea>
+
+
+            <button type="submit">
+                Submit Booking
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <!-- CONTACT -->
+    <section id="contact" class="contact">
+
+        <h2 class="section-title">
+            Contact Us
+        </h2>
+
+        <p>
+            Phone: +94 77 036 1025
+        </p>
+
+        <p>
+            Email: eventease@gmail.com
+        </p>
+
+        <p>
+            Kurunegala, Sri Lanka
+        </p>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer>
+
+        <p>
+            © 2026 EventEase Catering Service
+        </p>
+
+    </footer>
+
+
+   
+    <script src="script.js"></script>
+</body>
+
+</html>
