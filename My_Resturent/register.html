@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | EventEase</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <section class="booking">
+        <h2 class="section-title">Create Your EventEase Account</h2>
+
+        <form class="booking-form" id="registerForm">
+            <input type="text" id="registerName"
+                   placeholder="Full Name" required minlength="2">
+
+            <input type="email" id="registerEmail"
+                   placeholder="Email Address" required>
+
+            <input type="tel" id="registerPhone"
+                   placeholder="Phone Number" required minlength="7">
+
+            <input type="password" id="registerPassword"
+                   placeholder="Password (at least 8 characters)"
+                   required minlength="8" autocomplete="new-password">
+
+            <input type="password" id="confirmPassword"
+                   placeholder="Confirm Password"
+                   required minlength="8" autocomplete="new-password">
+
+            <button type="submit">Create Account</button>
+
+            <p id="registerMessage" role="status"></p>
+            <p>Already have an account? <a href="login.html">Login</a></p>
+            <p><a href="main.html">Back to Home</a></p>
+        </form>
+    </section>
+    <script>
+    const registerForm = document.getElementById("registerForm");
+    const registerMessage = document.getElementById("registerMessage");
+
+    registerForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const name = document.getElementById("registerName").value.trim();
+        const email = document.getElementById("registerEmail").value.trim();
+        const phone = document.getElementById("registerPhone").value.trim();
+        const password = document.getElementById("registerPassword").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+
+        registerMessage.textContent = "";
+
+        if (password !== confirmPassword) {
+            registerMessage.textContent = "Passwords do not match.";
+            return;
+        }
+
+        if (password.length < 8) {
+            registerMessage.textContent =
+                "Password must contain at least 8 characters.";
+            return;
+        }
+
+        try {
+            const response = await fetch("/customer/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ name, email, phone, password })
+            });
+
+            const result = await response.json();
+
+            registerMessage.textContent = result.message;
+
+            if (response.ok) {
+                registerForm.reset();
+
+                setTimeout(() => {
+                    window.location.href = "customer-login.html";
+                }, 1200);
+            }
+        } catch (error) {
+            registerMessage.textContent =
+                "Unable to connect to the server. Please try again.";
+        }
+    });
+</script>
+</body>
+</html>

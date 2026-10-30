@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings | EventEase</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .my-bookings {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        .booking-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .booking-table th,
+        .booking-table td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .booking-table th {
+            background: #333;
+            color: white;
+        }
+
+        #bookingStatus {
+            margin: 20px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="my-bookings">
+        <h1>My Bookings</h1>
+        <p>View your EventEase catering bookings here.</p>
+
+        <p>
+            <a href="main.html">Back to Home</a>
+        </p>
+
+        <p id="bookingStatus" role="status" aria-live="polite">
+            Loading your bookings...
+        </p>
+
+        <div class="table-wrapper">
+            <table class="booking-table">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Event</th>
+                        <th>Date</th>
+                        <th>Guests</th>
+                        <th>Package</th>
+                        <th>Special Requirements</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="myBookingsBody"></tbody>
+            </table>
+        </div>
+    </main>
+
+    
+<script>
+    const bookingStatus = document.getElementById("bookingStatus");
+    const myBookingsBody = document.getElementById("myBookingsBody");
+
+    async function loadMyBookings() {
+        bookingStatus.textContent = "Loading your bookings...";
+        myBookingsBody.replaceChildren();
+
+        try {
+            const response = await fetch("/my-bookings");
+            const result = await response.json();
+
+            if (response.status === 401) {
+                window.location.href = "customer-login.html";
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error(result.message || "Could not load bookings.");
+            }
+
+            if (result.length === 0) {
+                bookingStatus.textContent =
+                    "You have no bookings yet. Visit our website to make a booking.";
+                return;
+            }
+
+            result.forEach(booking => {
+                const row = document.createElement("tr");
+                const status = booking.status || "Pending";
+                const accepted = status.toLowerCase() === "accepted";
+
+                const values = [
+                    booking.id,
+                    booking.event_type,
+                    booking.event_date,
+                    booking.guest_count,
+                    booking.package_name || "Not selected",
+                    booking.message || "None",
+                    status
+                ];
+
+                values.forEach(value => {
+                    const cell = document.createElement("td");
+                    cell.textContent = value ?? "";
+                    row.appendChild(cell);
+                });
+
+                const actionsCell = document.createElement("td");
+
+                if (!accepted) {
+                    const editButton = document.createElement("button");
+                    editButton.type = "button";
+                    editButton.textContent = "Edit";
+
+                    editButton.addEventListener("click", async () => {
+                        const eventType = prompt(
+                            "Enter event type:",
+                            booking.event_type || ""
+                        );
+                        if (eventType === null) return;
+
+                        const date = prompt(
+                            "Enter event date (YYYY-MM-DD):",
+                            booking.event_date || ""
+                        );
+                        if (date === null) return;
+
+                        const guests = prompt(
+                            "Enter number of guests:",
+                            booking.guest_count ?? ""
+                        );
+                        if (guests === null) return;
+
+                        const packageName = prompt(
+                            "Enter package name:",
+                            booking.package_name || ""
+                        );
+                        if (packageName === null) return;
+
+                        const message = prompt(
+                            "Enter special requirements:",
+                            booking.message || ""
+                        );
+                        if (message === null) return;
+
+                        const guestCount = Number(guests);
+
+                        if (
+                            !eventType.trim() ||
+                            !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+                            !Number.isSafeInteger(guestCount) ||
+                            guestCount < 1 ||
+                            guestCount > 100000
+                        ) {
+                            alert("Please enter valid booking details.");
+                            return;
+                        }
+
+                        try {
+                            const updateResponse = await fetch(
+                                `/booking/${booking.id}`,
+                                {
+                                    method: "PUT",
+                                    headers: {
+                                        "Content-Type": "application/json"
+                                    },
+                                    body: JSON.stringify({
+                                        eventType: eventType.trim(),
+                                        date,
+                                        guests: guestCount,
+                                        package: packageName,
+                                        message
+                                    })
+                                }
+                            );
+
+                            const updateResult = await updateResponse.json();
+
+                            if (!updateResponse.ok) {
+                                throw new Error(
+                                    updateResult.message || "Update failed."
+                                );
+                            }
+
+                            alert("Booking updated successfully!");
+                            await loadMyBookings();
+                        } catch (error) {
+                            alert(error.message);
+                        }
+                    });
+
+                    const deleteButton = document.createElement("button");
+                    deleteButton.type = "button";
+                    deleteButton.textContent = "Delete";
+
+                    deleteButton.addEventListener("click", async () => {
+                        if (!confirm(
+                            `Are you sure you want to delete booking #${booking.id}?`
+                        )) {
+                            return;
+                        }
+
+                        try {
+                            const deleteResponse = await fetch(
+                                `/booking/${booking.id}`,
+                                { method: "DELETE" }
+                            );
+
+                            const deleteResult = await deleteResponse.json();
+
+                            if (!deleteResponse.ok) {
+                                throw new Error(
+                                    deleteResult.message || "Delete failed."
+                                );
+                            }
+
+                            alert("Booking deleted successfully!");
+                            await loadMyBookings();
+                        } catch (error) {
+                            alert(error.message);
+                        }
+                    });
+
+                    actionsCell.append(editButton, deleteButton);
+                } else {
+                    actionsCell.textContent = "No actions available";
+                }
+
+                row.appendChild(actionsCell);
+                myBookingsBody.appendChild(row);
+            });
+
+            bookingStatus.textContent =
+                `You have ${result.length} booking(s).`;
+
+        } catch (error) {
+            console.error("My bookings error:", error);
+            bookingStatus.textContent =
+                "Could not load your bookings. Please try again.";
+        }
+    }
+
+    loadMyBookings();
+</script>
+
+</body>
+</html>
+

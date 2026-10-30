@@ -15,22 +15,64 @@
     <!-- NAVBAR -->
     <nav>
 
-        <div class="logo">
-            EventEase
-        </div>
+       <div class="logo">
+    <a href="main.html">
+        <img src="eventease-logo.png" alt="EventEase Catering Service">
+    </a>
+</div>
 
+      
         <ul>
             <li><a href="#home">Home</a></li>
             <li><a href="#services">Services</a></li>
             <li><a href="#packages">Packages</a></li>
             <li><a href="#gallery">Gallery</a></li>
             <li><a href="#contact">Contact</a></li>
-            <li><a href="bookings.html">Booking Management</a></li>
         </ul>
 
-        <a href="#booking" class="book-btn">
-            Book Now
-        </a>
+       
+
+
+
+<div class="nav-auth" id="navAuth">
+
+    <!-- Guest options -->
+    <a href="register.html"
+       class="register-btn"
+       id="registerLink">Register</a>
+
+    <a href="customer-login.html"
+       class="login-btn"
+       id="loginLink">Sign In</a>
+
+    <!-- Customer option -->
+    <a href="customer-bookings.html"
+       class="login-btn"
+       id="myBookingsLink"
+       style="display: none;">My Bookings</a>
+
+    <!-- Admin option -->
+    <a href="bookings.html"
+       class="login-btn"
+       id="adminBookingsLink"
+       style="display: none;">All Bookings Management</a>
+
+    <!-- Main booking action -->
+    <a href="#booking"
+       class="book-btn"
+       id="bookNowLink">Book Now</a>
+
+    <!-- Logout -->
+    <a href="#"
+       class="login-btn"
+       id="logoutLink"
+       style="display: none;">Logout</a>
+
+</div>
+
+
+
+
 
     </nav>
 
@@ -317,15 +359,99 @@
     <!-- FOOTER -->
     <footer>
 
-        <p>
-            © 2026 EventEase Catering Service
-        </p>
+       
+<p>
+    © 2026 EventEase Catering Service
+</p>
+
+<div class="admin-access">
+    <p>For authorized staff only</p>
+    <a href="login.html" class="admin-login-btn">
+        Admin Sign In
+    </a>
+</div>
 
     </footer>
 
 
    
     <script src="script.js"></script>
+    
+<script>
+
+
+
+document.addEventListener("DOMContentLoaded", async () => {
+    const registerLink = document.getElementById("registerLink");
+    const loginLink = document.getElementById("loginLink");
+    const myBookingsLink = document.getElementById("myBookingsLink");
+    const adminBookingsLink = document.getElementById("adminBookingsLink");
+    const logoutLink = document.getElementById("logoutLink");
+
+    // Default navigation for a guest
+    registerLink.style.display = "inline-block";
+    loginLink.style.display = "inline-block";
+    myBookingsLink.style.display = "none";
+    adminBookingsLink.style.display = "none";
+    logoutLink.style.display = "none";
+
+    let session = { loggedIn: false, role: "guest" };
+
+    try {
+        const response = await fetch("/session-info");
+        if (!response.ok) {
+            throw new Error("Failed to check login status");
+        }
+
+        session = await response.json();
+
+        if (session.loggedIn && session.role === "customer") {
+            registerLink.style.display = "none";
+            loginLink.style.display = "none";
+            myBookingsLink.style.display = "inline-block";
+            adminBookingsLink.style.display = "none";
+            logoutLink.style.display = "inline-block";
+
+        } else if (session.loggedIn && session.role === "admin") {
+            registerLink.style.display = "none";
+            loginLink.style.display = "none";
+            myBookingsLink.style.display = "none";
+            adminBookingsLink.style.display = "inline-block";
+            logoutLink.style.display = "inline-block";
+        }
+
+    } catch (error) {
+        console.error("Unable to check login status:", error);
+    }
+
+    // Handle logout
+    logoutLink.addEventListener("click", async (event) => {
+        event.preventDefault();
+
+        try {
+            const logoutUrl =
+                session.role === "admin"
+                    ? "/admin/logout"
+                    : "/customer/logout";
+
+            const response = await fetch(logoutUrl, {
+                method: "POST",
+                credentials: "same-origin"
+            });
+
+            if (response.ok) {
+                window.location.href = "/main.html";
+            } else {
+                alert("Logout failed. Please try again.");
+            }
+        } catch (error) {
+            alert("Could not connect to the server.");
+        }
+    });
+});
+</script>
+
+
 </body>
 
 </html>

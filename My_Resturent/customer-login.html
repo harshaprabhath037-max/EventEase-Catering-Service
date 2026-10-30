@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Login | EventEase</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <section class="booking">
+        <h2 class="section-title">Customer Login</h2>
+        <p>Welcome back to EventEase!</p>
+
+        <form class="booking-form" id="customerLoginForm">
+            <input
+                type="email"
+                id="customerEmail"
+                placeholder="Email Address"
+                autocomplete="email"
+                required
+            >
+
+            <input
+                type="password"
+                id="customerPassword"
+                placeholder="Password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">Login</button>
+
+            <p id="customerLoginMessage" role="alert"></p>
+
+            <p>
+                New customer?
+                <a href="register.html">Create an account</a>
+            </p>
+
+            <p><a href="main.html">Back to Home</a></p>
+        </form>
+    </section>
+    <script>
+    const customerLoginForm =
+        document.getElementById("customerLoginForm");
+
+    const customerLoginMessage =
+        document.getElementById("customerLoginMessage");
+
+    customerLoginForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const email =
+            document.getElementById("customerEmail").value.trim();
+
+        const password =
+            document.getElementById("customerPassword").value;
+
+        customerLoginMessage.textContent = "Logging in...";
+
+        try {
+            const response = await fetch("/customer/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ email, password })
+            });
+
+            const result = await response.json();
+
+            customerLoginMessage.textContent = result.message;
+
+            if (response.ok) {
+                customerLoginMessage.textContent =
+                    "Login successful! Redirecting...";
+
+                setTimeout(() => {
+                    window.location.href = "main.html";
+                }, 1000);
+            }
+        } catch (error) {
+            customerLoginMessage.textContent =
+                "Cannot connect to the server. Please try again.";
+        }
+    });
+</script>
+</body>
+</html>

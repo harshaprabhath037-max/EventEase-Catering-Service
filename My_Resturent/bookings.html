@@ -160,6 +160,7 @@
                 <th>Guests</th>
                 <th>Package</th>
                 <th>Message</th>
+                <th>Status</th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -247,6 +248,9 @@ function renderBookings() {
             cell.textContent = value ?? "";
             row.appendChild(cell);
         });
+const statusCell = document.createElement("td");
+statusCell.textContent = booking.status || "Pending";
+row.appendChild(statusCell);
 
         const actionsCell = document.createElement("td");
 
@@ -264,7 +268,37 @@ function renderBookings() {
             deleteBooking(booking.id);
         });
 
-        actionsCell.append(editButton, deleteButton);
+        if (booking.status !== "Accepted") {
+    const acceptButton = document.createElement("button");
+    acceptButton.type = "button";
+    acceptButton.textContent = "Accept";
+
+    acceptButton.addEventListener("click", async () => {
+        if (!confirm(`Accept booking #${booking.id}?`)) return;
+
+        try {
+            const response = await fetch(`/booking/${booking.id}/accept`, {
+                method: "POST"
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Could not accept booking.");
+            }
+
+            alert(result.message);
+            await loadBookings();
+        } catch (error) {
+            alert(error.message);
+        }
+    });
+
+    actionsCell.appendChild(acceptButton);
+}
+
+actionsCell.append(editButton, deleteButton);
+
         row.appendChild(actionsCell);
         tableBody.appendChild(row);
     });
