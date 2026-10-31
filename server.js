@@ -592,17 +592,20 @@ app.post("/booking", requireCustomer, async (req, res) => {
             ]
         });
 
-        return res.status(201).json({
-            message: "Booking saved successfully!",
-            id: result.lastInsertRowid
-        });
-    } catch (error) {
-        console.error("Create booking error:", error);
-        return res.status(500).json({
-            message: "Could not save the booking."
-        });
-    }
+ 
+return res.status(201).json({
+    message: "Booking saved successfully!",
+    id: result.lastInsertRowid.toString()
 });
+} catch (error) {
+    console.error("BOOKING SAVE ERROR:", error);
+
+    res.status(500).json({
+        message: "Could not save the booking."
+    });
+}
+});
+
 
 
  // UPDATE: Customers can update their own bookings; admins can update any booking
